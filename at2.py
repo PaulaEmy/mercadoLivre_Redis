@@ -9,7 +9,7 @@ client = MongoClient(uri, server_api=ServerApi('1'))
 
 db = client.mercadoLivre
 
-redis_con = redis.Redis(
+r = redis.Redis(
     host='redis-18262.c308.sa-east-1-1.ec2.cloud.redislabs.com',
     port=18262,
     decode_responses=True,
@@ -37,9 +37,9 @@ def mongo_para_redis():
             "descricao": produto["descricao"]
         }
 
-        redis_con.set(chave, json.dumps(dados))
+        r.set(chave, json.dumps(dados))
 
-        print(f"Produto {produto['id']} enviado ao Redis!")
+        print(f"Produto {produto['id']} enviado com sucesso! :D")
 
     for usuario in usuarios:
 
@@ -52,9 +52,9 @@ def mongo_para_redis():
             "end": usuario["end"]
         }
 
-        redis_con.set(chave, json.dumps(dados))
+        r.set(chave, json.dumps(dados))
 
-        print(f"Usuário {usuario['cpf']} enviado ao Redis!")
+        print(f"Usuário {usuario['cpf']} enviado com sucesso! :D")
 
     for vendedor in vendedores:
 
@@ -67,22 +67,22 @@ def mongo_para_redis():
             "produtos": vendedor["produtos"]
         }
 
-        redis_con.set(chave, json.dumps(dados))
+        r.set(chave, json.dumps(dados))
 
-        print(f"Vendedor {vendedor['cpf']} enviado ao Redis!")
+        print(f"Vendedor {vendedor['cpf']} enviado com sucesso! :D")
 
 ###### GET PRODUTOS ######
 def read_produtos():
 
-    chaves = redis_con.keys("produto:*")
+    chaves = r.keys("produto:*")
 
     if not chaves:
-        print("Nenhum produto no Redis")
+        print("Nenhum produto encontrado :(")
         return
 
     for chave in chaves:
 
-        dados = json.loads(redis_con.get(chave))
+        dados = json.loads(r.get(chave))
 
         print("\n----------------")
         print(f"Chave: {chave}")
@@ -93,15 +93,15 @@ def read_produtos():
 ###### GET USUÁRIOS ######
 def read_usuarios():
 
-    chaves = redis_con.keys("usuario:*")
+    chaves = r.keys("usuario:*")
 
     if not chaves:
-        print("Nenhum usuário no Redis")
+        print("Nenhum usuário encontrado :(")
         return
 
     for chave in chaves:
 
-        dados = json.loads(redis_con.get(chave))
+        dados = json.loads(r.get(chave))
 
         print("\n----------------")
         print(f"Chave: {chave}")
@@ -113,15 +113,15 @@ def read_usuarios():
 ###### GET VENDEDOR ######
 def read_vendedor():
 
-    chaves = redis_con.keys("vendedor:*")
+    chaves = r.keys("vendedor:*")
 
     if not chaves:
-        print("Nenhum vendedor no Redis")
+        print("Nenhum vendedor encontrado :(")
         return
 
     for chave in chaves:
 
-        dados = json.loads(redis_con.get(chave))
+        dados = json.loads(r.get(chave))
 
         print("\n----------------")
         print(f"Chave: {chave}")
@@ -137,11 +137,11 @@ def update_produto():
 
     chave = f"produto:{id_produto}"
 
-    if not redis_con.exists(chave):
-        print("Produto não existe no Redis!")
+    if not r.exists(chave):
+        print("Produto não encontrado! D:")
         return
 
-    dados = json.loads(redis_con.get(chave))
+    dados = json.loads(r.get(chave))
 
     novo_preco = input("Novo preço: ")
     nova_descricao = input("Nova descrição: ")
@@ -152,13 +152,13 @@ def update_produto():
     if nova_descricao:
         dados["descricao"] = nova_descricao
 
-    redis_con.set(chave, json.dumps(dados))
+    r.set(chave, json.dumps(dados))
 
-    vendedores = redis_con.keys("vendedor:*")
+    vendedores = r.keys("vendedor:*")
 
     for chave_vendedor in vendedores:
 
-        vendedor = json.loads(redis_con.get(chave_vendedor))
+        vendedor = json.loads(r.get(chave_vendedor))
 
         produtos = vendedor.get("produtos", [])
 
@@ -177,11 +177,9 @@ def update_produto():
 
             vendedor["produtos"] = produtos
 
-            redis_con.set(chave_vendedor, json.dumps(vendedor))
+            r.set(chave_vendedor, json.dumps(vendedor))
 
-            print(f"Produto atualizado dentro de {chave_vendedor}")
-
-    print("\nProduto atualizado no Redis!")
+    print("\nProduto atualizado com sucesso! :)")
 
 ###### UPDATE USUÁRIO ######
 def update_usuario():
@@ -190,11 +188,11 @@ def update_usuario():
 
     chave = f"usuario:{cpf}"
 
-    if not redis_con.exists(chave):
-        print("Usuário não existe no Redis!")
+    if not r.exists(chave):
+        print("Usuário não encontrado!")
         return
 
-    dados = json.loads(redis_con.get(chave))
+    dados = json.loads(r.get(chave))
 
     novoNome = input("Novo nome: ")
     novoSobrenome = input("Novo sobrenome: ")
@@ -245,9 +243,9 @@ def update_usuario():
 
             dados["end"][0] = endereco
 
-    redis_con.set(chave, json.dumps(dados))
+    r.set(chave, json.dumps(dados))
 
-    print("\nUsuário atualizado no Redis!")
+    print("\nUsuário atualizado com sucesso! :)")
 
 ##### UPDATE VENDEDOR ##### 
 def update_vendedor():
@@ -256,11 +254,11 @@ def update_vendedor():
 
     chave = f"vendedor:{cpf}"
 
-    if not redis_con.exists(chave):
+    if not r.exists(chave):
         print("Vendedor não encontrado!")
         return
 
-    vendedor = json.loads(redis_con.get(chave))
+    vendedor = json.loads(r.get(chave))
 
     produtos = vendedor.get("produtos", [])
 
@@ -277,7 +275,7 @@ def update_vendedor():
     indice = int(input("Escolha um produto: "))
 
     if indice < 0 or indice >= len(produtos):
-        print("Produto inválido!")
+        print("Produto inválido! >:(")
         return
 
     produto = produtos[indice]
@@ -291,19 +289,19 @@ def update_vendedor():
 
     vendedor["produtos"] = produtos
 
-    redis_con.set(chave, json.dumps(vendedor))
+    r.set(chave, json.dumps(vendedor))
 
     chave_produto = f"produto:{produto['id']}"
 
-    if redis_con.exists(chave_produto):
+    if r.exists(chave_produto):
 
-        prod_principal = json.loads(redis_con.get(chave_produto))
+        prod_principal = json.loads(r.get(chave_produto))
 
         prod_principal["preco"] = produto["preco"]
 
-        redis_con.set(chave_produto, json.dumps(prod_principal))
+        r.set(chave_produto, json.dumps(prod_principal))
 
-    print("\nProduto do vendedor atualizado!")
+    print("\nProduto do vendedor atualizado com sucesso! :)")
 
 ##### PRODUTO -> VENDEDOR #####
 def produto_vendedor():
@@ -312,29 +310,28 @@ def produto_vendedor():
 
     chave_vendedor = f"vendedor:{cpf}"
 
-    if not redis_con.exists(chave_vendedor):
-        print("Vendedor não encontrado!")
+    if not r.exists(chave_vendedor):
+        print("Vendedor não encontrado! >:(")
         return
 
     id_produto = input("ID do produto: ")
 
     chave_produto = f"produto:{id_produto}"
 
-    if not redis_con.exists(chave_produto):
-        print("Produto não encontrado!")
+    if not r.exists(chave_produto):
+        print("Produto não encontrado! >:(")
         return
 
-    vendedor = json.loads(redis_con.get(chave_vendedor))
+    vendedor = json.loads(r.get(chave_vendedor))
 
-    produto = json.loads(redis_con.get(chave_produto))
+    produto = json.loads(r.get(chave_produto))
 
     produtos = vendedor.get("produtos", [])
 
-    # Verifica se produto já existe
     for p in produtos:
 
         if str(p.get("id")) == str(id_produto):
-            print("Produto já está ligado ao vendedor!")
+            print("Produto já está ligado ao vendedor! :O")
             return
 
     # Adiciona produto
@@ -347,18 +344,18 @@ def produto_vendedor():
 
     vendedor["produtos"] = produtos
 
-    redis_con.set(chave_vendedor, json.dumps(vendedor))
+    r.set(chave_vendedor, json.dumps(vendedor))
 
-    print("\nProduto ligado ao vendedor com sucesso!")
+    print("\nProduto ligado ao vendedor com sucesso! :)")
 
 ###### REDIS -> MONGO ######
 def redis_para_mongo():
 
-    chaves = redis_con.keys("produto:*")
+    chaves = r.keys("produto:*")
 
     for chave in chaves:
 
-        dados = json.loads(redis_con.get(chave))
+        dados = json.loads(r.get(chave))
 
         db.produtos.update_one(
             {"id": dados["id"]},
@@ -371,13 +368,13 @@ def redis_para_mongo():
             }
         )
 
-        print(f"Produto {dados['id']} devolvido ao MongoDB!")
+        print(f"Produto {dados['id']} enviado com sucesso! :D")
 
-    chavesUsuarios = redis_con.keys("usuario:*")
+    chavesUsuarios = r.keys("usuario:*")
 
     for chave in chavesUsuarios:
 
-        dados = json.loads(redis_con.get(chave))
+        dados = json.loads(r.get(chave))
 
         db.usuario.update_one(
             {"cpf": dados["cpf"]},
@@ -390,13 +387,13 @@ def redis_para_mongo():
             }
         )
 
-        print(f"Usuário {dados['cpf']} devolvido ao MongoDB!")
+        print(f"Usuário {dados['cpf']} enviado com sucesso! :D")
 
-    chavesVendedores = redis_con.keys("vendedor:*")
+    chavesVendedores = r.keys("vendedor:*")
 
     for chave in chavesVendedores:
 
-        dados = json.loads(redis_con.get(chave))
+        dados = json.loads(r.get(chave))
 
         db.vendedor.update_one(
             {"cpf": dados["cpf"]},
@@ -409,7 +406,7 @@ def redis_para_mongo():
             }
         )
 
-        print(f"Vendedor {dados['cpf']} devolvido ao MongoDB!")
+        print(f"Vendedor {dados['cpf']} enviado com sucesso! :D")
 
 opc = ''
 key = ''
