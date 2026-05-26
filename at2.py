@@ -346,8 +346,28 @@ def redis_para_mongo():
 
         print(f"Usuário {dados['cpf']} devolvido ao MongoDB!")
 
+    chavesVendedores = redis_con.keys("vendedor:*")
+
+    for chave in chavesVendedores:
+
+        dados = json.loads(redis_con.get(chave))
+
+        db.vendedor.update_one(
+            {"cpf": dados["cpf"]},
+            {
+                "$set": {
+                    "nome": dados["nome"],
+                    "sobrenome": dados["sobrenome"],
+                    "produtos": dados["produtos"]
+                }
+            }
+        )
+
+        print(f"Vendedor {dados['cpf']} devolvido ao MongoDB!")
+
 opc = ''
 key = ''
+key2 = ''
 
 while opc != '5':
 
@@ -370,8 +390,6 @@ while opc != '5':
             print("3 - Mostrar Vendedores")
             print("4 - Sair")
 
-            key = ''
-
             key = input("Escolha uma opção: ")
 
             if key == '1':
@@ -382,21 +400,19 @@ while opc != '5':
                 read_vendedor()
 
     elif opc == '3':
-        while key != '4':
+        while key2 != '4':
             print("1 - Update Usuários")
             print("2 - Update Produtos")
             print("3 - Update Vendedor")
             print("4 - Sair")
-            
-            key = ''
 
-            key = input("Escolha uma opção: ")
+            key2 = input("Escolha uma opção: ")
 
-            if key == '1':
+            if key2 == '1':
                 update_usuario()
-            elif key == '2':
+            elif key2 == '2':
                 update_produto()
-            elif key == '3':
+            elif key2 == '3':
                 update_vendedor()
             
     elif opc == '4':
