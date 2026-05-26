@@ -305,6 +305,52 @@ def update_vendedor():
 
     print("\nProduto do vendedor atualizado!")
 
+##### PRODUTO -> VENDEDOR #####
+def produto_vendedor():
+
+    cpf = input("CPF do vendedor: ")
+
+    chave_vendedor = f"vendedor:{cpf}"
+
+    if not redis_con.exists(chave_vendedor):
+        print("Vendedor não encontrado!")
+        return
+
+    id_produto = input("ID do produto: ")
+
+    chave_produto = f"produto:{id_produto}"
+
+    if not redis_con.exists(chave_produto):
+        print("Produto não encontrado!")
+        return
+
+    vendedor = json.loads(redis_con.get(chave_vendedor))
+
+    produto = json.loads(redis_con.get(chave_produto))
+
+    produtos = vendedor.get("produtos", [])
+
+    # Verifica se produto já existe
+    for p in produtos:
+
+        if str(p.get("id")) == str(id_produto):
+            print("Produto já está ligado ao vendedor!")
+            return
+
+    # Adiciona produto
+    produtos.append({
+        "id": produto["id"],
+        "nomeProduto": produto["nomeProduto"],
+        "preco": produto["preco"],
+        "descricao": produto["descricao"]
+    })
+
+    vendedor["produtos"] = produtos
+
+    redis_con.set(chave_vendedor, json.dumps(vendedor))
+
+    print("\nProduto ligado ao vendedor com sucesso!")
+
 ###### REDIS -> MONGO ######
 def redis_para_mongo():
 
@@ -368,6 +414,7 @@ def redis_para_mongo():
 opc = ''
 key = ''
 key2 = ''
+key3 = ''
 
 while opc != '5':
 
@@ -390,6 +437,8 @@ while opc != '5':
             print("3 - Mostrar Vendedores")
             print("4 - Sair")
 
+            key = ''
+
             key = input("Escolha uma opção: ")
 
             if key == '1':
@@ -406,12 +455,25 @@ while opc != '5':
             print("3 - Update Vendedor")
             print("4 - Sair")
 
+            key2 = ''
+            key3 = ''
+
             key2 = input("Escolha uma opção: ")
 
             if key2 == '1':
                 update_usuario()
             elif key2 == '2':
-                update_produto()
+                while key3 != '3':
+                    print("1 - Update Produto")
+                    print("2 - Ligar produto a um vendedor")
+                    print("3 - Sair")
+
+                    key3 = input("Escolha uma opção: ")
+                    
+                    if key3 == '1':
+                        update_produto()
+                    elif key3 == '2':
+                        produto_vendedor()
             elif key2 == '3':
                 update_vendedor()
             
