@@ -415,6 +415,8 @@ key3 = ''
 
 while opc != '5':
 
+    opc = ''
+
     print("\n===== REDIS =====")
     print("1 - Mongo -> Redis")
     print("2 - Mostrar Redis")
