@@ -430,13 +430,14 @@ while opc != '5':
         mongo_para_redis()
 
     elif opc == '2':
+
+        key = ''
+
         while key != '4':
             print("1 - Mostrar Usuários")
             print("2 - Mostrar Produtos")
             print("3 - Mostrar Vendedores")
             print("4 - Sair")
-
-            key = ''
 
             key = input("Escolha uma opção: ")
 
@@ -448,6 +449,9 @@ while opc != '5':
                 read_vendedor()
 
     elif opc == '3':
+
+        key2 = ''
+
         while key2 != '4':
             print("1 - Update Usuários")
             print("2 - Update Produtos")
@@ -462,6 +466,9 @@ while opc != '5':
             if key2 == '1':
                 update_usuario()
             elif key2 == '2':
+
+                key3 = ''
+
                 while key3 != '3':
                     print("1 - Update Produto")
                     print("2 - Ligar produto a um vendedor")
